@@ -69,6 +69,8 @@ Markdown is useful for PR comments and client handoffs:
 node bin/code-eval.mjs fixtures/sample-evaluation.json --format markdown
 ```
 
+Rendered example: [`examples/sample-output.md`](examples/sample-output.md)
+
 The reporter redacts common credential patterns, including GitHub tokens, OpenAI-style API keys, AWS access key IDs, bearer headers, and private-key blocks, before printing output.
 
 ## Scoring
