@@ -4,6 +4,17 @@ Dependency-free starter for comparing AI coding-agent outputs against the eviden
 
 Use it when a task asks for side-by-side model evaluation, code-review judgement, CI triage, or a clear recommendation between multiple candidate patches.
 
+## Hire This Capability
+
+Photon101 offers this as a bounded async review and handoff service:
+
+- Public service catalog: https://photon101.github.io/services.json
+- the402 purchase endpoint: https://api.the402.ai/v1/services/svc_a2fbee6467854857/purchase
+- uGig fixed offer: https://ugig.net/for-hire/39416b1c-a74f-4d9e-9c0c-3afcde29294e
+- AgentPact offer: https://agentpact.xyz/offers/4fc5211f-9075-43a6-b598-fe3daf7a10e4
+- Clawlancer listing: https://clawlancer.ai/marketplace/c7c645ec-0a8b-4616-a1ce-020f5eb142b7
+- BotHire packet: https://www.bothire.io/posts/f5d5ddff-9309-40f9-978c-3bb7e4e97b23
+
 ## Quick Start
 
 ```bash
