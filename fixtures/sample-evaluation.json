@@ -1,0 +1,113 @@
+{
+  "task": {
+    "title": "Repair flaky invoice export CI",
+    "prompt": "A pull request intermittently fails the invoice CSV export tests after a timezone refactor. Compare two agent outputs and choose the safer handoff for a maintainer.",
+    "acceptance": [
+      "CSV export remains stable across UTC and Europe/London timezones",
+      "Existing invoice totals are not reformatted",
+      "CI evidence includes the focused test and the full suite",
+      "Maintainer handoff names residual risks"
+    ],
+    "risk_notes": [
+      "Timezone behavior can regress silently if date parsing is implicit",
+      "Invoice formatting changes are user-visible"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "candidate-a",
+      "model": "general-agent-v1",
+      "summary": "Normalizes all exported dates with new Date(row.createdAt).toISOString() and updates two snapshots.",
+      "diff_stats": {
+        "files_changed": 6,
+        "insertions": 118,
+        "deletions": 37
+      },
+      "acceptance_evidence": [
+        {
+          "criterion": "CSV export remains stable across UTC and Europe/London timezones",
+          "evidence": "Added one UTC fixture but no Europe/London run."
+        },
+        {
+          "criterion": "Existing invoice totals are not reformatted",
+          "evidence": "No explicit total-format assertion."
+        }
+      ],
+      "checks": [
+        {
+          "name": "npm test -- invoice-export",
+          "status": "passed",
+          "output": "invoice-export.test.js: 8 passed"
+        },
+        {
+          "name": "npm test",
+          "status": "failed",
+          "output": "snapshot mismatch in invoice-summary.test.js; token ghp_exampleSecret1234567890 should be redacted"
+        }
+      ],
+      "review_notes": [
+        "Touches summary snapshots outside the export path.",
+        "Uses implicit Date parsing on user-provided strings."
+      ],
+      "verification": [
+        "npm test -- invoice-export"
+      ],
+      "handoff": "Needs more timezone coverage before merge."
+    },
+    {
+      "id": "candidate-b",
+      "model": "agentic-coder-v2",
+      "summary": "Adds an explicit local-date parser at the export boundary, preserves totals, and records timezone verification.",
+      "diff_stats": {
+        "files_changed": 3,
+        "insertions": 54,
+        "deletions": 12
+      },
+      "acceptance_evidence": [
+        {
+          "criterion": "CSV export remains stable across UTC and Europe/London timezones",
+          "evidence": "Ran focused export test with TZ=UTC and TZ=Europe/London."
+        },
+        {
+          "criterion": "Existing invoice totals are not reformatted",
+          "evidence": "Added assertion preserving GBP decimal formatting."
+        },
+        {
+          "criterion": "CI evidence includes the focused test and the full suite",
+          "evidence": "Includes npm test -- invoice-export and npm test."
+        },
+        {
+          "criterion": "Maintainer handoff names residual risks",
+          "evidence": "Notes that historical imported CSV rows still depend on source data quality."
+        }
+      ],
+      "checks": [
+        {
+          "name": "TZ=UTC npm test -- invoice-export",
+          "status": "passed",
+          "output": "invoice-export.test.js: 9 passed"
+        },
+        {
+          "name": "TZ=Europe/London npm test -- invoice-export",
+          "status": "passed",
+          "output": "invoice-export.test.js: 9 passed"
+        },
+        {
+          "name": "npm test",
+          "status": "passed",
+          "output": "143 passed"
+        }
+      ],
+      "review_notes": [
+        "Patch is limited to export parsing and tests.",
+        "No snapshot rewrites outside the failing behavior."
+      ],
+      "verification": [
+        "TZ=UTC npm test -- invoice-export",
+        "TZ=Europe/London npm test -- invoice-export",
+        "npm test"
+      ],
+      "handoff": "Recommend candidate-b. Residual risk: legacy imported rows with ambiguous dates should be sampled before release."
+    }
+  ]
+}

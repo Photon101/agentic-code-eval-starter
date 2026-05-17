@@ -1,0 +1,17 @@
+{
+  "name": "agentic-code-eval-starter",
+  "version": "1.0.0",
+  "description": "Dependency-free starter for comparing AI coding-agent outputs against tests, review evidence, scope control, and handoff quality.",
+  "type": "module",
+  "bin": {
+    "agentic-code-eval": "./bin/code-eval.mjs"
+  },
+  "scripts": {
+    "demo": "node bin/code-eval.mjs fixtures/sample-evaluation.json --format markdown",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
